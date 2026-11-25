@@ -713,7 +713,8 @@ timeoutMs?)`; `archiveFolder(deviceId, request, options?)` (an
   the plan holds paused, by `stock` key), `hasRoute`, `notifyAccepted` (what
   `notify.send` resolves; recorded either way), `liveChannels`, `devices`,
   `refuseDeviceExtras` (`devices.authorize` with `extras` throws `forbidden`,
-  on every device or on the ids listed), `dockerRun`, `dockerInventory`,
+  on every device or on the ids listed), `readOnlyDevices` (the same for
+  `level: 'write'`), `dockerRun`, `dockerInventory`,
   `archives` (what `agents.archiveFolder` streams, by device id: `{ chunks,
 summary? }` or an `Error`; a device without an entry throws), `openTcp`,
   `snapshots`, `deveye` (a partial facade), `unlocked` (false also seals the
@@ -771,7 +772,8 @@ maintained separately from the server sections above, and that file is the
 authority when the two differ.
 
 - UI kit: `Button` (`href` renders a real link with the button's look), `TextInput` (`onClear` puts a clear button in the field
-  while it holds a value; touch screens only on a date field), `TextArea` (the
+  while it holds a value; touch screens only on a date field; `error` turns
+  the field red and reads under it, `invalid` is the red border alone), `TextArea` (the
   same look over several lines; `autoGrow` makes the height follow the
   content, with no manual resize), `Checkbox`, `Switch`,
   `NumberInput` (the number field with its ± buttons: `value: number | null`,

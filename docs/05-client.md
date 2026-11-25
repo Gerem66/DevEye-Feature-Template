@@ -113,7 +113,8 @@ upload), which the top of the frame would cut off from its row.
 Your repair actions (retry, open the settings) go as children, before the
 report button; `onDismiss` adds a close button at the end, on the same line.
 A field's own error (`<TextInput error=...>`) stays a string: it is about what
-was typed. A state read from your data (a monitor that is down, the last sync
+was typed, and the field shows it underneath, so write a sentence. `invalid`
+turns the field red without a message, when your screen renders one itself. A state read from your data (a monitor that is down, the last sync
 error) is not a failure of the screen, and keeps its own rendering.
 
 ## Long operations
