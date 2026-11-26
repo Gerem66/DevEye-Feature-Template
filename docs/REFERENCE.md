@@ -819,7 +819,9 @@ danger?, disabled?, detail? }`, `label`, an optional `trigger` in place of the
   leaves it where written), `Dialog`, `DialogCancelButton`, `Popup` /
   `OpenPopup` / `ClosePopup` (the imperative dialog layer), `openInfo`, `Term`
   (a glossary term that opens its definition; `GlossaryTermId` names the
-  terms the glossary defines), `StatusBadge`, `ConfirmDialog` (+
+  terms the glossary defines, `browserEncryption` among them),
+  `PlainHttpNotice` (`{ className? }`: nothing, except on a page served over
+  plain http, where it says what the browser tier loses and advises https), `StatusBadge`, `ConfirmDialog` (+
   `ConfirmRequest`), `FeatureSettingsButton` (`scope`, with `shareable?` on an
   item scope, `variant` (`'link'` renders an underlined word), `label`,
   `initialSection?`, `onOpenChange?`, `onGone?`: the item was deleted or moved

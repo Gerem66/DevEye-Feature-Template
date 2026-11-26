@@ -211,6 +211,14 @@ otherwise. The code path is the same in both cases, the promise is not.
   (`ctx.secrecy.isUnlocked()`): the vault neither lists nor writes on a locked
   session, although it could not read either way.
 
+**On screen.** `<Term id='browserEncryption'>` explains "encrypted in your
+browser" and its limit to the user. Put `<PlainHttpNotice className={…} />`
+where you show this data: it renders nothing, except on a page served over
+plain http, where the browser encrypts without its own protections, and then
+it says so and advises https. If part of your screen works without this data,
+do not prompt on mount: try `peekClientCipher()` first and offer an unlock
+button, as the PDF workshop does for its saved signatures.
+
 **What the declaration buys you.** From `clientTier.cells` alone the host
 re-seals what a retired key sealed, opens the cells in the holder's data
 export when it holds the key, and hands them to the holder's browser for the
