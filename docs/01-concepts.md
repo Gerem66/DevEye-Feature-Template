@@ -38,7 +38,7 @@ user ── member of ──> workspace (personal | shared)
 - **Resource key**: `x-<slug>.<name>`, what the client caches under
   `useResource`. By convention, the command whose result it caches.
 - **Tiers of encryption**: `'server'` (encrypted at rest, server-readable,
-  works everywhere), `'private'` (readable only in an unlocked user session),
+  works everywhere), `'session'` (readable only in an unlocked user session),
   `'none'` (plain). One argument at the storage call site.
 - **Personal vs shared**: `ctx.workspace.kind`. Live presence, roles and
   member lists only exist in shared workspaces.
@@ -49,6 +49,6 @@ user ── member of ──> workspace (personal | shared)
   encryption tiers.
 - **Background service**: per process, with no user and no session. The types
   make the difference impossible to miss: the sessionless store cannot write
-  `'private'`, and reading a private value throws.
+  `'session'`, and reading a session value throws.
 
 That is the whole model. Every other doc is one of these boxes, zoomed in.

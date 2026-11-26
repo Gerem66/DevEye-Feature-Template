@@ -6,14 +6,14 @@ One argument decides how a value is protected:
 
 ```ts
 await ctx.store.put('token', value); // 'server' (default)
-await ctx.store.put('secret', value, { encryption: 'private' });
+await ctx.store.put('secret', value, { encryption: 'session' });
 await ctx.store.put('color', value, { encryption: 'none' });
 ```
 
 - **`'server'`, the default**: encrypted at rest, the server can always read
   it back. Right for API keys, tokens, cached data, anything a background job
   needs. Works in handlers AND in services. When in doubt, use this.
-- **`'private'`**: for user secrets the server operator must not be able to
+- **`'session'`**: for user secrets the server operator must not be able to
   read when the workspace owner enables password encryption. Handlers only:
   reads can throw `locked` (session sealed) or `forbidden` (foreign caller),
   and your UI must tolerate both. Client-side, `deveye-sdk-client` gives you
@@ -26,7 +26,7 @@ await ctx.store.put('color', value, { encryption: 'none' });
 
 The mode is stored per row, so a read always knows how to decrypt. The wrong
 thing is made hard on purpose: the sessionless store's type does not accept
-`'private'`, and reading a private row from a service throws loudly instead of
+`'session'`, and reading a session row from a service throws loudly instead of
 returning garbage.
 
 ## The KV store
@@ -54,6 +54,10 @@ const sealed = await ctx.cipher().encrypt(apiKey); // 'server' tier
 await ctx.repo.saveKey(ctx.workspaceId, sealed);
 // reads: tryDecrypt returns null instead of throwing, for lists that degrade
 ```
+
+`ctx.cipher('session')` is the session tier, under the same rule as the store.
+Any other name throws: a module written for another SDK version never gets the
+open tier in place of the one it asked for.
 
 Migrations run at boot without a transaction: make every statement replayable
 (guard on INFORMATION_SCHEMA, no-op branch), exactly like DevEye's own.
@@ -194,7 +198,7 @@ length)`: HKDF over the server key, never stored anywhere, for material
   a short-lived ticket, signed by the host and bound to the caller (their
   session, this workspace, your module); a public route of your service
   redeems it with `deps.secrecy.redeem(ticket)` and gets the caller's ciphers
-  back, private tier included while their session is unlocked. The module
+  back, session tier included while their session is unlocked. The module
   never sees a session id nor a key. A consent that must end in the session
   that started it redeems its `state` with `ctx.secrecy.redeem` instead, from
   a command. See

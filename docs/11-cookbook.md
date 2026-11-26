@@ -24,7 +24,7 @@ if (thresholdCrossed) {
 ## A per-user secret (not even the operator can read it)
 
 ```ts
-await ctx.store.put(`secret:${ctx.userId}`, value, { encryption: 'private' });
+await ctx.store.put(`secret:${ctx.userId}`, value, { encryption: 'session' });
 // reading can throw 'locked': surface it, the client shows the unlock prompt
 ```
 

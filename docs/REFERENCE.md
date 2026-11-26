@@ -365,7 +365,7 @@ done?, total?, step? }`, pushed to the caller only, at most four frames a
   second, each one restarting its timeout), `transport: SdkSocketTransport`
   (capability `'agents'`; every method throws `forbidden` otherwise),
   `secrecy: SdkSecrecy` (`isUnlocked()`; `isPasswordProtected()`: whether the
-  guarded tier is really under the account's password, a personal workspace
+  session tier is really under the account's password, a personal workspace
   with password-based encryption on, to ask before an item may be called
   "protected"; `ticket(payload, { ttlSeconds?
 })`: a short-lived ticket signed by the host
@@ -421,8 +421,8 @@ verifiedAt, planPaused }` (`verified` is false while the owner's plan holds the
   `{ id, workspaceId }` is what a `stock` quota lists; `SdkPlanPauseChange`
   `{ key, paused, resumed }` is what `FeatureService.onPlanPause` receives.
 - `FeatureStore`: `put/putJson/get/getJson/remove/keys`; `putJson`/`getJson`
-  take a zod schema. `StorageEncryption = 'server' | 'private' | 'none'`.
-- `SessionlessFeatureStore`: the service variant; `'private'` unrepresentable.
+  take a zod schema. `StorageEncryption = 'server' | 'session' | 'none'`.
+- `SessionlessFeatureStore`: the service variant; `'session'` unrepresentable.
 - `SdkCipher`: `encrypt`, `decrypt` (throws), `tryDecrypt` (null).
 - `SdkQueryable`: `query<T>(sql, params): Promise<T[]>`,
   `execute(sql, params): Promise<{ affectedRows, insertId }>`.
@@ -718,15 +718,15 @@ timeoutMs?)`; `archiveFolder(deviceId, request, options?)` (an
   `archives` (what `agents.archiveFolder` streams, by device id: `{ chunks,
 summary? }` or an `Error`; a device without an entry throws), `openTcp`,
   `snapshots`, `deveye` (a partial facade), `unlocked` (false also seals the
-  `'private'` cipher: `decrypt` throws `locked`, `tryDecrypt` answers null,
-  like the app's guarded tier in a locked session), `itemRestrictions` (by
+  `'session'` cipher: `decrypt` throws `locked`, `tryDecrypt` answers null,
+  like the app's session tier in a locked session), `itemRestrictions` (by
   item id), `itemExtras` (extra permissions overridden on one item, by item id
   then key: what `items.canExtra` answers there), `shares` (items projected
   into the workspace, as `itemId` to home workspace id), `domains` (every
   workspace mixed; `ctx.domains` answers for the active one), `origins`,
   `providers` (the contracts `ctx.providers.get` finds).
 - `createTestServiceDeps(overrides?)`: the service twin, sessionless (no
-  guarded cipher, no `'private'` row). `recorded` adds `tickers` (every
+  session cipher, no `'session'` row). `recorded` adds `tickers` (every
   `createTicker` call, so a test drives ticks by hand: `await
 tickers[0].tick()`), `liveChanges` and `liveTopicChanges` (which topics a
   `live.changed(ws, [...])` beat) and `mails` (what `accountMail.send` and
@@ -882,7 +882,7 @@ key? })` (the running operations of the active workspace, as `Task`),
   the unlocked session alive during a long operation the user is watching),
   `UnlockCancelledError` (the rejection of the two previous ones when the
   prompt is dismissed: a cancel, not a failure). Needed as soon as one of your
-  commands reads `'private'` data.
+  commands reads `'session'` data.
 - Live: `useLiveSegment`, `useLiveItemTarget`, `useLiveOutline(s)` (+
   `LiveOutlineProps`), `useTypers`, `useTypingSignal`.
 - Push events: `onServerEvent(event, schema, cb)` (typed server-push

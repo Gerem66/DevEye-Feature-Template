@@ -16,7 +16,7 @@ import { counterHandlers } from './handlers';
  *    handler.
  *  - **Background work**: a `createService(deps)` returning
  *    `deps.createTicker({ intervalMs, tick })`. It runs SESSIONLESS: no
- *    caller, no guarded cipher, no `'private'` data — see
+ *    caller, no session cipher, no `'session'` data: see
  *    docs/10-background-services.md.
  *  - **Items the app must name without opening you** (`items`), required as
  *    soon as `shareTier` is not `'never'`.

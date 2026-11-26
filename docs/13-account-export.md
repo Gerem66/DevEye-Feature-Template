@@ -3,7 +3,7 @@
 Any account can download everything it holds on a DevEye instance (GDPR
 portability): Profile, then "Exporter mes données". The instance asks for the
 password, then streams a `.zip` while it is downloaded, through a link that
-works once. Nothing is stored. Everything in it is **plaintext**, the guarded
+works once. Nothing is stored. Everything in it is **plaintext**, the session
 tier included: the holder typed their password for it.
 
 The host writes the account, its workspaces, and for each feature its
@@ -99,7 +99,7 @@ accountExport: {
 - `ctx.out` writes under your folder: `json`, `rows` (streamed as a JSON array),
   `table` (a declared table, as the host would) and `file` (bytes or a stream;
   `compress: false` for what is already compressed).
-- `ctx.cipher('private')` and `ctx.open(blob)` read both tiers for the length of
+- `ctx.cipher('session')` and `ctx.open(blob)` read both tiers for the length of
   the export. Check `ctx.signal.aborted` in long loops: the holder may stop the
   download.
 - A hook that throws is reported in the archive and the other features go on.

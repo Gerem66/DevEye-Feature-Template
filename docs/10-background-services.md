@@ -81,8 +81,8 @@ workspace, [06-settings-panels](06-settings-panels.md#domains)), `providers`
 ([below](#telling-the-administrators-depsalertinstance)), `createTicker`,
 `logger`.
 
-No user, no session, no `'private'` tier: the sessionless store cannot write
-private values (the type refuses), and reading one throws `locked`. If your
+No user, no session, no `'session'` tier: the sessionless store cannot write
+session values (the type refuses), and reading one throws `locked`. If your
 scheduler needs a value, store it with the default `'server'` encryption. This
 is the platform's encryption promise, not a missing feature.
 
@@ -290,7 +290,7 @@ context?: string): Uint8Array | null` reverses it, and answers `null` when
   `CRYPT_KEY_A` / `CRYPT_KEY_B` do not change; it is also the salt of a module
   that hashes something (a visitor id), never `CRYPT_KEY_A` itself.
 - Key material only, never user data: user data goes through the ciphers and
-  the store, whose tiers (`'server'`, `'private'`) the server key knows nothing
+  the store, whose tiers (`'server'`, `'session'`) the server key knows nothing
   about.
 - Handlers get the same object as `ctx.keys`, so a request can derive or
   unwrap at its own pace. A key a service works with is still best unwrapped
@@ -343,7 +343,7 @@ createService(deps) {
   logged-in browser fetches without a session header (a ticketed download,
   an OAuth callback that lands back in the app).
 - `req` is `{ headers, body, query, params, host, ip }`, plus `rawBody` on a
-  route that asked for it: no user, no workspace, no `'private'` tier. `body`
+  route that asked for it: no user, no workspace, no `'session'` tier. `body`
   is the JSON body already decoded (`undefined` when absent or unreadable),
   `query` the decoded query string, `params` the path parameters; all three
   are `unknown`, read them through a schema. `host` is the request's host as

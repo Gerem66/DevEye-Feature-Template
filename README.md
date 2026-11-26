@@ -95,7 +95,7 @@ when the two floors differ, and DevEye refuses to install a module on a
   it before your handler runs. Client checks are cosmetics.
 - **Encryption is one argument.** `ctx.store.put(key, value)` is encrypted and
   server-readable (right for API keys and anything a background job reads);
-  `{ encryption: 'private' }` is for user secrets and never readable outside an
+  `{ encryption: 'session' }` is for user secrets and never readable outside an
   unlocked session; `'none'` is for plain metadata. See
   [docs/04-storage-and-encryption.md](docs/04-storage-and-encryption.md).
 - **No polling.** Declare `mutates: true` on writing commands and list your

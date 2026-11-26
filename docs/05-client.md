@@ -49,7 +49,7 @@ A few escape hatches for less ordinary commands:
   `ctx.progress`, and each update restarts the wait: the timeout bounds the
   command's silence, not its duration. A gesture long enough to report
   progress belongs in [`runTask`](#long-operations), which wires both.
-- A command that reads `'private'` data can answer `locked`. Wrap the call in
+- A command that reads `'session'` data can answer `locked`. Wrap the call in
   `withSecrecy(() => api.send(...))` to retry once after the global unlock
   prompt, or read `useSecrecy()` and render locked rows as such (see
   [04-storage-and-encryption](04-storage-and-encryption.md)).
@@ -353,7 +353,7 @@ outside it.
 Opened when the card expands. `cacheDurationMinutes` decides how long it stays
 mounted (state preserved) after closing: `0` unmounts immediately, omit for
 forever. `holdSecrecy: true` keeps the password-encryption session alive while
-open, if you read `'private'` data.
+open, if you read `'session'` data.
 
 Hooks into the host from there: `openFeature(feature, itemId?)` opens
 another feature of the active workspace, on one of its items when `itemId` is
