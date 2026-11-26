@@ -53,6 +53,11 @@ A few escape hatches for less ordinary commands:
   `withSecrecy(() => api.send(...))` to retry once after the global unlock
   prompt, or read `useSecrecy()` and render locked rows as such (see
   [04-storage-and-encryption](04-storage-and-encryption.md)).
+- `api.clientCipher()` is the browser tier: your client seals what the server
+  must not read, and opens it back (see
+  [04-storage-and-encryption](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores)).
+  Ask for it before each gesture rather than keeping it: that call is what
+  prompts for the password when the tab holds no key.
 - The error a command rejects with is a `WsError` (exported by the barrel,
   `instanceof` works): `code` is the protocol code (`locked`, `forbidden`,
   `not_found`, `validation`, `conflict`, `timeout`...), `details` carries the

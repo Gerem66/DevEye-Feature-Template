@@ -249,7 +249,11 @@ origins, signal }`, throws to fail, may return a detail and set `timeoutMs`;
   `FeatureSealedColumn`s `{ table, column, id, match?, context? }` holding blobs
   of `keys.sealBytes`, each table one of `accountExport.tables`: the host
   re-wraps them when the server key changes; see
-  [10-background-services](10-background-services.md#wrapping-key-material-of-your-own-depskeys)), `quotas` (one `FeatureQuotaEntry` per quota of the
+  [10-background-services](10-background-services.md#wrapping-key-material-of-your-own-depskeys)), `clientTier` (`{ cells }`, the
+  `FeatureClientCell`s `{ table, column, label, key, workspace?, from?,
+where? }` your client seals in the browser tier, each table one of
+  `accountExport.tables`; see
+  [04-storage-and-encryption](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores)), `quotas` (one `FeatureQuotaEntry` per quota of the
   manifest, `perOperation` ones excepted, and none other: a `stock` gives
   `list(repo, ownerWorkspaceIds)`, the `SdkStockItem`s `{ id, workspaceId }` it
   counts, oldest first; a flow gives `count(repo, ownerWorkspaceIds)`; see
@@ -364,6 +368,10 @@ true }`; `false` for a moderator), `progress(update: CommandProgress)` (`{
 done?, total?, step? }`, pushed to the caller only, at most four frames a
   second, each one restarting its timeout), `transport: SdkSocketTransport`
   (capability `'agents'`; every method throws `forbidden` otherwise),
+  `clientTier: SdkClientTier` (`assertFresh(blob)`: throws `validation`
+  unless `blob` is a cell of the browser tier, `conflict` when it is sealed
+  under a key that is no longer the workspace's current one; call it on every
+  cell a command receives),
   `secrecy: SdkSecrecy` (`isUnlocked()`; `isPasswordProtected()`: whether the
   session tier is really under the account's password, a personal workspace
   with password-based encryption on, to ask before an item may be called
@@ -679,6 +687,9 @@ timeoutMs?)`; `archiveFolder(deviceId, request, options?)` (an
 
 ## `@deveye/types/sdk/testing`
 
+- `paperCell(plain, kid?)` and `readPaperCell(blob)`: a cell shaped like one of
+  the browser tier, without any encryption, and what it holds. The harness's
+  `clientTier.assertFresh` accepts key `overrides.clientKid` (default 1).
 - `createTestContext(overrides?)`: an in-memory `SdkFeatureContext` plus
   `recorded` (`notifications`, `liveMessages`, `audits`, `agentRequests`,
   `archiveRequests`, `pinnedInstants`, `livePublishes`, `accountChanges`,
@@ -876,6 +887,12 @@ key? })` (the running operations of the active workspace, as `Task`),
   after an access refresh), `httpFetch(path, init)` (the same, returning the raw
   `Response`), both routed to the instance of the active workspace;
   `APP_VERSION` (the DevEye version the interface was built from).
+- The browser tier: `featureApi(manifest).clientCipher({ scope? })` (a
+  `ClientCipher`: `seal(plain, label)`, `open(blob, label)`,
+  `tryOpen(blob, label)`, `zeroKnowledge`; opens the password prompt when the
+  tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
+  instead). See
+  [04-storage-and-encryption](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores).
 - Password-based encryption: `useSecrecy()` (live lock state), `withSecrecy(run)`
   (retry once after the unlock prompt on a `locked` error),
   `ensureSecrecyUnlocked()` (explicit unlock gesture), `touchSecrecy()` (keep

@@ -29,6 +29,11 @@ thing is made hard on purpose: the sessionless store's type does not accept
 `'session'`, and reading a session row from a service throws loudly instead of
 returning garbage.
 
+Both of these are ciphers the **server** holds: while a session is unlocked,
+it reads `'session'` data to hand it to you. What the server must never read
+at all goes to the [browser tier](#the-browser-tier-what-the-server-only-stores),
+which is not a mode of the store but a different division of work.
+
 ## The KV store
 
 `ctx.store` is scoped to your feature and the request's workspace. `putJson` /
@@ -153,6 +158,77 @@ assert.deepEqual(isolationProblems(serverEntry.features, serverEntry.e2e!.isolat
 It fails when a command that takes an id (`id`, `ids`, `…Id`, `…Ids`, or an
 `access.item`) has neither a probe nor an exemption, or when a probe is not an
 input its command accepts.
+
+## The browser tier: what the server only stores
+
+In the browser tier your **client** seals and opens, with a key the server
+does not use, and your server keeps the result as it came. The password vault
+works this way: one entry is one sealed cell, and the server knows a row's id,
+workspace and date, nothing else.
+
+```ts
+// Client: one cipher per gesture, never kept around.
+const cipher = await api.clientCipher();
+await api.send('x-vault.add', { sealed: await cipher.seal(JSON.stringify(entry), 'entry') });
+const plain = await cipher.tryOpen(row.sealed, 'entry'); // null: this browser cannot open it
+
+// Server: the cell as it came, after one check.
+await ctx.clientTier.assertFresh(input.sealed);
+await ctx.repo.create({ workspaceId: ctx.workspaceId, content: input.sealed });
+
+// Server entry: what lets the host do the rest.
+clientTier: { cells: [{ table: 'ft_x_vault_entries', column: 'content', label: 'entry', key: ['id'] }] },
+```
+
+**Who can read.** In a personal workspace whose owner turned password-based
+encryption on, only the browser: the key exists wrapped under a key derived
+from the password, which the server never receives. In a shared workspace, and
+for an account without password encryption, the server keeps a copy of the key
+and could read. `cipher.zeroKnowledge` tells which: say "the server cannot
+read this" only when it is true, and say that the server holds the key
+otherwise. The code path is the same in both cases, the promise is not.
+
+**Your side of it.**
+
+- Ask for the cipher at each gesture (`api.clientCipher()`), and keep nothing:
+  it opens the password prompt when the tab holds no key, and an account that
+  asks for its password on every action is prompted there. It rejects with
+  `UnlockCancelledError` when the prompt is dismissed.
+  `api.peekClientCipher()` never prompts and answers `null` instead: use it
+  for what refreshes on someone else's gesture.
+- `{ scope: 'account' }` takes the account's own keys whatever workspace is on
+  screen, for a command declared `access: { scope: 'account' }`.
+- The `label` says what the cell holds in your feature. A cell sealed under one
+  label does not open under another, nor in another feature. Nothing binds a
+  cell to its row.
+- `tryOpen` answers `null` for a cell this browser cannot open (its key was
+  lost with a forgotten password). Count those and say so; never show a row as
+  empty.
+- `ctx.clientTier.assertFresh(blob)` throws `validation` for what is not a
+  sealed cell and `conflict` for one sealed under a key that is no longer the
+  current one. Bound the size yourself (`sealedCellSchema.max(...)` from
+  `@deveye/types`), and keep a lock if you want one
+  (`ctx.secrecy.isUnlocked()`): the vault neither lists nor writes on a locked
+  session, although it could not read either way.
+
+**What the declaration buys you.** From `clientTier.cells` alone the host
+re-seals what a retired key sealed, opens the cells in the holder's data
+export when it holds the key, and hands them to the holder's browser for the
+export's companion file when it does not. `from: 'server' | 'session'` is for
+a column that existed before under one of the server's tiers: the host then
+converts what is left of it, at boot where it holds the key, through the
+account's browser where it does not. Each table listed here is one of yours,
+in `accountExport.tables`, with the column among its `sealed` ones.
+
+**What you give up.** The server can no longer read, validate, search,
+aggregate or serve that data in the background. If any job of yours needs it
+with nobody in front of the screen, it does not belong in this tier.
+
+**Testing.** `paperCell(plain)` and `readPaperCell(blob)` from
+`@deveye/types/sdk/testing` make cells shaped like real ones without any
+encryption, and `createTestContext({ clientKid })` sets the current key. An
+end-to-end scenario gets `ctx.clientCipher()`, the cipher the test account's
+own device would hold.
 
 ## Beyond strings: `ctx.keys`, and tickets
 

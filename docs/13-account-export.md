@@ -6,6 +6,13 @@ password, then streams a `.zip` while it is downloaded, through a link that
 works once. Nothing is stored. Everything in it is **plaintext**, the session
 tier included: the holder typed their password for it.
 
+One thing the server cannot write: a cell of the
+[browser tier](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores)
+it holds no key for (an account under password encryption). It leaves that
+cell empty in the archive, and the holder's browser opens it and saves it to a
+companion file next to the archive. You write nothing for this: declaring the
+column in `clientTier.cells` is enough.
+
 The host writes the account, its workspaces, and for each feature its
 `FeatureStore` (as `preferences.json`). Your tables are yours to declare.
 
@@ -44,7 +51,8 @@ accountExport: {
   table of millions of rows never loads whole.
 - `sealed` columns are opened whatever their tier, and lose an `_enc` suffix
   (`title_enc` is written as `title`); `json` ones are written as values;
-  `dates` turns epoch columns into ISO 8601.
+  `dates` turns epoch columns into ISO 8601. A browser-tier column is listed
+  here like any other.
 - `omit` columns never leave the server. `skip` leaves a whole table out; its
   sentence, in French, is what the holder reads in the archive's `LISEZMOI.txt`.
 - `store.omit` hides the keys of your `FeatureStore` that hold a secret.
