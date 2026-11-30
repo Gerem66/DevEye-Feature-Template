@@ -318,8 +318,11 @@ drops, carries? }` on the SOURCE, and `admit(ctx)` / `settle(ctx)` on the
   `workspaceColumn`, `userColumn` (rewritten to whoever copies), `omit` (left to
   the column default: a source of the origin workspace, a sync state), `cache`
   (rows the destination rebuilds: moved, never copied). On the root only:
-  `orderColumn` (the copy lands last), `tier` `{ column, open, private }`. On
-  any table that names its `workspaceColumn`: `unique` `{ column, message }`
+  `orderColumn` (the copy lands last), `tier` `{ column, open, session?,
+client? }` (the value the column holds for each tier an item can be in;
+  `client` is the browser tier: the columns you declared in `clientTier` then
+  travel sealed, and the browser of whoever copies opens and re-seals them on
+  the way). On any table that names its `workspaceColumn`: `unique` `{ column, message }`
   (refused when the destination workspace already holds one: an item's name
   on the root, the listing of an app on a store on a child table).
   On any table of a tree without `tier`: `digests` (`ItemTreeDigest[]`, each
@@ -337,9 +340,9 @@ target)` tells `plan` whether the target already holds a `unique` digest of
   to set aside (`unreadable`, `duplicates`: rows given a digest of their own)
   for the step to log.
   You never write the copy: `exportItemTree` / `importItemTree` are the host's
-  business, with `itemTierOf` (which key seals the tree, an `ItemTier`),
-  `countItemTreeRows` and the types `ItemTreeRow`, `ItemTreeRows`,
-  `ItemTreeDestination`. Derive your `move` cells with `movableCellsOf(tree)`.
+  business, with `itemTierOf` (which key seals the tree, an `ItemTier`:
+  `'open'`, `'session'` or `'client'`), `countItemTreeRows` and the types
+  `ItemTreeRow`, `ItemTreeRows`, `ItemTreeCells`, `ItemTreeDestination`. Derive your `move` cells with `movableCellsOf(tree)`.
   `itemTreeProblem(tree)` is what the host checks at boot. What is imported
   comes from a browser, possibly from another DevEye: the engine validates it
   against your tree, so keep the tree exact. `admit` receives the rows in the

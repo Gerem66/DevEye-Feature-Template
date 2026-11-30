@@ -228,6 +228,24 @@ converts what is left of it, at boot where it holds the key, through the
 account's browser where it does not. Each table listed here is one of yours,
 in `accountExport.tables`, with the column among its `sealed` ones.
 
+**A column that mixes tiers.** When only some rows of a column are browser
+cells (a note that is private or not), say which with `where`, a literal SQL
+condition of yours: `where: 'is_private = 1'`. The host then converts, re-seals
+and exports those rows only, and your handlers store either a cell or a blob of
+`ctx.cipher()` depending on the row. Compute on both sides with one pure
+function of your contracts: the server summarizes what it can read, the browser
+what it opens, and the two lists look the same.
+
+**Items that copy.** If your items can be copied to another workspace
+(`items.copy`, see the REFERENCE), name the browser tier in the tree:
+`tier: { column: 'is_private', open: 0, client: 1 }`. You write nothing else.
+The source hands the declared columns over still sealed, the browser of
+whoever copies opens them and seals them again for the account they land in,
+or leaves them in the clear where the destination has no browser tier of its
+own (a shared workspace), which the confirmation says first. The host refuses
+at boot a tree that names `tier.client` without a declared cell, and a
+browser cell the tree would `redact`.
+
 **What you give up.** The server can no longer read, validate, search,
 aggregate or serve that data in the background. If any job of yours needs it
 with nobody in front of the screen, it does not belong in this tier.
