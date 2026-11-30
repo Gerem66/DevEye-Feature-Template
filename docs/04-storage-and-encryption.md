@@ -192,7 +192,10 @@ otherwise. The code path is the same in both cases, the promise is not.
 
 - Ask for the cipher at each gesture (`api.clientCipher()`), and keep nothing:
   it opens the password prompt when the tab holds no key, and an account that
-  asks for its password on every action is prompted there. It rejects with
+  asks for its password on every action is prompted there. For that account
+  one prompt covers the commands in flight together, not the next one: ask for
+  the cipher once per gesture, pass it to what the gesture reads, and send
+  those reads at once rather than one after the other. It rejects with
   `UnlockCancelledError` when the prompt is dismissed.
   `api.peekClientCipher()` never prompts and answers `null` instead: use it
   for what refreshes on someone else's gesture.
@@ -248,7 +251,11 @@ browser cell the tree would `redact`.
 
 **What you give up.** The server can no longer read, validate, search,
 aggregate or serve that data in the background. If any job of yours needs it
-with nobody in front of the screen, it does not belong in this tier.
+with nobody in front of the screen, it does not belong in this tier. What your
+server derived by reading (a counter, a timestamp, a history line) your client
+now computes and sends with the write, sealed or as a plain column a query
+needs: your server can check its shape, not its truth, so keep there only what
+the author alone is hurt by getting wrong.
 
 **Testing.** `paperCell(plain)` and `readPaperCell(blob)` from
 `@deveye/types/sdk/testing` make cells shaped like real ones without any
