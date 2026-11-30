@@ -824,7 +824,7 @@ danger?, disabled?, detail? }`, `label`, an optional `trigger` in place of the
   leaves it where written), `Dialog`, `DialogCancelButton`, `Popup` /
   `OpenPopup` / `ClosePopup` (the imperative dialog layer), `openInfo`, `Term`
   (a glossary term that opens its definition; `GlossaryTermId` names the
-  terms the glossary defines, `browserEncryption` among them),
+  terms the glossary defines, `browserEncryption` and `deviceKey` among them),
   `PlainHttpNotice` (`{ className? }`: nothing, except on a page served over
   plain http, where it says what the browser tier loses and advises https), `StatusBadge`, `ConfirmDialog` (+
   `ConfirmRequest`), `FeatureSettingsButton` (`scope`, with `shareable?` on an
@@ -931,7 +931,14 @@ key? })` (the running operations of the active workspace, as `Task`),
   and `useDeviceRelayOptions(load)` (its options, for a form that renders its
   own field), `PathExclusionsEditor` (the exclusions of a walked folder, as
   `PathExclusionItem` rows, validated with `pathExclusionProblem` from
-  `@deveye/types`, the way the agent runs them), `useDevices()` (the
+  `@deveye/types`, the way the agent runs them), `DeviceKeyCheck`
+  (`{ deviceId, className?, title?, fallback? }`: the fingerprint of a
+  device's key, what this browser remembers of it, and the "I compared it on
+  the machine" gesture; put it where you are about to seal something for a
+  machine), `useDeviceKey(deviceId)` (the same as a `DeviceKeyView`:
+  `key`, `fingerprint`, `status`, `confirm()`), `trustedDeviceKey(deviceId)`
+  (the key to seal for, `null` without one, rejecting with `conflict` while a
+  changed key is unconfirmed), `useDevices()` (the
   workspace's devices through the Devices module's provider, `{ devices,
 loading, error }`; empty, loaded and error-free without the module),
   `acquireMetrics(deviceId)` (a counted live metrics subscription; call the

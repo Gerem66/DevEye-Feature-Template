@@ -321,6 +321,16 @@ barrel's `useDevices()` is that provider's hook with an empty, loaded,
 error-free fallback: what a module lists to pick a machine (Backup,
 CloudSync).
 
+**Sealing for a machine.** Every device has a key pair; what you seal for its
+public key opens on that machine alone. Take the key from
+`trustedDeviceKey(deviceId)`, never from a command of your own: it remembers
+the first key this browser saw for the device and refuses, with `conflict`,
+one that changed until someone says they compared it. Show
+`<DeviceKeyCheck deviceId={…} />` next to the gesture: it prints the key's
+fingerprint, the same twenty characters `deveye-agent status` prints on the
+machine, and carries the "I compared it on the machine" button. The server
+is the party this protects from, so nothing of it is stored there.
+
 ## The widget
 
 No props, half the size, seconds of attention: show the one number or line
