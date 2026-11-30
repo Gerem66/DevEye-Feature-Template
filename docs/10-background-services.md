@@ -529,8 +529,9 @@ cannot depend on them. What a module may know about devices is
   persisted it (`onReport`, `onMetricsBatch`, `onIntegrity`, `onAuthEvents`;
   only for active devices, and whether a device is watched by your feature
   is your decision), `onSyncChanged`, `onSyncIndex`, `onSyncChunk`,
-  `onSyncAck`, `onSyncBusy`, `onSyncOpResult`, `onSyncDeviceKey` (the agent's
-  X25519 public key, sent after every `sync.config` it receives). Every hook
+  `onSyncAck`, `onSyncBusy`, `onSyncOpResult`, `onDeviceKeyChanged` (the
+  device announced another public key than the one the host held: what you
+  sealed for the old one no longer opens there). Every hook
   is optional; an absent one is a no-op. The app aggregates the hooks of every module that
   declares `'agents'` and calls each in isolation: a throw or a rejection in
   one module is logged by the host (`{ err, module, hook }`) and reaches

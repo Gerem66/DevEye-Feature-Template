@@ -470,9 +470,11 @@ suspended, created }` (`canModerate`: a moderator or a global
 footnote? }`. See
   [12-quotas-and-account](12-quotas-and-account.md#an-entry-in-the-user-menu).
 - `SdkDevice`: `{ id, name, online, status, ownerUserId, workspaceId,
-metricIntervalSeconds, effectiveMetricIntervalSeconds, report }`, what the
-  devices facade reveals (`effectiveMetricIntervalSeconds` is the cadence the
-  agent runs at: its own setting, or the default of its owner's plan).
+metricIntervalSeconds, effectiveMetricIntervalSeconds, report, deviceKey }`,
+  what the devices facade reveals (`effectiveMetricIntervalSeconds` is the
+  cadence the agent runs at: its own setting, or the default of its owner's
+  plan; `deviceKey` is the X25519 public key the agent announced, base64, or
+  `null` until it has: seal for it what only that machine may open).
 - `FeatureService`: `start` (may be async; awaited at boot, before the agent
   sockets open), `stop`, `agentHooks?: FeatureAgentHooks`,
   `providers?: Readonly<Record<string, unknown>>` (keyed by a published
@@ -646,7 +648,7 @@ timeoutMs?)`; `archiveFolder(deviceId, request, options?)` (an
   (`onAgentConnect`, `onAgentOffline`, `onReport`, `onMetricsBatch`,
   `onIntegrity`, `onAuthEvents`, `onSyncChanged`, `onSyncIndex`,
   `onSyncChunk`, `onSyncAck`, `onSyncBusy`, `onSyncOpResult`,
-  `onSyncDeviceKey`, all optional). Their payload types come from
+  `onDeviceKeyChanged`, all optional). Their payload types come from
   `@deveye/types` itself, outside the SDK's stability promise.
 - `FeatureError(code, message, details?)`: codes `validation`, `forbidden`,
   `not_found`, `conflict`, `locked`, `internal`.
