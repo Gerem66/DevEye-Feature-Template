@@ -941,7 +941,10 @@ key? })` (the running operations of the active workspace, as `Task`),
   changed key is unconfirmed), `openAgentChannel(request)` (an encrypted
   channel to a device's agent under that key, as an `AgentChannel`:
   `send(bytes)`, `close()`; `request` is an `AgentChannelRequest`: `deviceId`,
-  `kind`, `clear`, `open`, `onMessage`, `onClose`), `useDevices()` (the
+  `kind`, `clear`, `open`, `onMessage`, `onClose`), `DeviceChannelNote`
+  (`{ deviceId, className? }`: the discreet "encrypted all the way to the
+  machine" mention for a screen that talks over a channel, with what this
+  browser knows of the device's key), `useDevices()` (the
   workspace's devices through the Devices module's provider, `{ devices,
 loading, error }`; empty, loaded and error-free without the module),
   `acquireMetrics(deviceId)` (a counted live metrics subscription; call the
