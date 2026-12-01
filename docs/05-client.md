@@ -340,7 +340,9 @@ the server sign an order for the agent (a terminal, `agent.termOpen`): your
 returns the agent's `answer`. Each end sends only what the other granted, so
 return a promise from `onMessage` while you are not ready for more: the
 machine waits. `onClose(error)` tells a session that ended (`null`) from one
-that was cut. Put `<DeviceChannelNote deviceId={…} />` on the screen that
+that was cut. A device's files already come that way: `deviceFiles.list`,
+`analyze`, `search`, `download` and `put` each open their own channel and
+return a promise. Put `<DeviceChannelNote deviceId={…} />` on the screen that
 talks over a channel: it says the exchange is encrypted all the way to the
 machine, and whether its key was compared.
 

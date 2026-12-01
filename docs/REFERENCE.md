@@ -941,7 +941,11 @@ key? })` (the running operations of the active workspace, as `Task`),
   changed key is unconfirmed), `openAgentChannel(request)` (an encrypted
   channel to a device's agent under that key, as an `AgentChannel`:
   `send(bytes)`, `close()`; `request` is an `AgentChannelRequest`: `deviceId`,
-  `kind`, `clear`, `open`, `onMessage`, `onClose`), `DeviceChannelNote`
+  `kind`, `clear`, `payload?`, `open`, `onMessage`, `onClose`), `deviceFiles`
+  (a device's files over such a channel: `list(deviceId, path)`,
+  `analyze`, `search(deviceId, path, filter)`, `download(deviceId, path,
+options?)` as a `Blob`, `put(deviceId, path, file, options?)`; `options`
+  is a `TransferOptions`: `onProgress`, `signal`), `DeviceChannelNote`
   (`{ deviceId, className? }`: the discreet "encrypted all the way to the
   machine" mention for a screen that talks over a channel, with what this
   browser knows of the device's key), `useDevices()` (the
