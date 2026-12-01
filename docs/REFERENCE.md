@@ -938,7 +938,10 @@ key? })` (the running operations of the active workspace, as `Task`),
   machine), `useDeviceKey(deviceId)` (the same as a `DeviceKeyView`:
   `key`, `fingerprint`, `status`, `confirm()`), `trustedDeviceKey(deviceId)`
   (the key to seal for, `null` without one, rejecting with `conflict` while a
-  changed key is unconfirmed), `useDevices()` (the
+  changed key is unconfirmed), `openAgentChannel(request)` (an encrypted
+  channel to a device's agent under that key, as an `AgentChannel`:
+  `send(bytes)`, `close()`; `request` is an `AgentChannelRequest`: `deviceId`,
+  `kind`, `clear`, `open`, `onMessage`, `onClose`), `useDevices()` (the
   workspace's devices through the Devices module's provider, `{ devices,
 loading, error }`; empty, loaded and error-free without the module),
   `acquireMetrics(deviceId)` (a counted live metrics subscription; call the

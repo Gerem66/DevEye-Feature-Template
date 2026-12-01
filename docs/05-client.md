@@ -331,6 +331,17 @@ fingerprint, the same twenty characters `deveye-agent status` prints on the
 machine, and carries the "I compared it on the machine" button. The server
 is the party this protects from, so nothing of it is stored there.
 
+**Talking to a machine.** `openAgentChannel(request)` opens an encrypted
+channel to a device's agent, under that same trusted key: what you `send` and
+what `onMessage` hands you is sealed in the browser and on the machine, and
+the server relays it unread. The channel is opened by a core command that has
+the server sign an order for the agent (a terminal, `agent.termOpen`): your
+`open` callback sends it with the `channelId` and `opening` it is given and
+returns the agent's `answer`. Each end sends only what the other granted, so
+return a promise from `onMessage` while you are not ready for more: the
+machine waits. `onClose(error)` tells a session that ended (`null`) from one
+that was cut.
+
 ## The widget
 
 No props, half the size, seconds of attention: show the one number or line
