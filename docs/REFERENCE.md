@@ -945,7 +945,11 @@ key? })` (the running operations of the active workspace, as `Task`),
   (a device's files over such a channel: `list(deviceId, path)`,
   `analyze`, `search(deviceId, path, filter)`, `download(deviceId, path,
 options?)` as a `Blob`, `put(deviceId, path, file, options?)`; `options`
-  is a `TransferOptions`: `onProgress`, `signal`), `DeviceChannelNote`
+  is a `TransferOptions`: `onProgress`, `signal`), `deviceLogs` (a device's
+  logs over such a channel, nothing of a read in clear: `sources(deviceId,
+options?)`, `query(deviceId, query, options?)` where `query` is a
+  `DeviceLogQuery` and `options` a `LogReadOptions`: `signal`),
+  `DeviceChannelNote`
   (`{ deviceId, className? }`: the discreet "encrypted all the way to the
   machine" mention for a screen that talks over a channel, with what this
   browser knows of the device's key), `useDevices()` (the

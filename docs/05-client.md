@@ -342,7 +342,9 @@ return a promise from `onMessage` while you are not ready for more: the
 machine waits. `onClose(error)` tells a session that ended (`null`) from one
 that was cut. A device's files already come that way: `deviceFiles.list`,
 `analyze`, `search`, `download` and `put` each open their own channel and
-return a promise. Put `<DeviceChannelNote deviceId={…} />` on the screen that
+return a promise, and so do its logs: `deviceLogs.sources` and
+`deviceLogs.query`, whose source, filter and lines the server never sees. Put
+`<DeviceChannelNote deviceId={…} />` on the screen that
 talks over a channel: it says the exchange is encrypted all the way to the
 machine, and whether its key was compared.
 
