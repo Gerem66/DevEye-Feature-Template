@@ -254,7 +254,8 @@ is API.
 - `CountWidget` + `useWorkspaceCount`: a home card showing a plain count from
   one of your `.count` commands.
 - `useDragReorder`: the app's one reorder gesture (a handle per row, an
-  insertion bar the hook positions itself).
+  insertion bar the hook positions itself). Its `into` option also lets a row
+  be dropped on another one, to nest it.
 - `UsageMeter`: the quiet gauge of a quota in your header (`used`, `limit`,
   `label`), the same count as the refusal, leading the owner to the plans.
 
