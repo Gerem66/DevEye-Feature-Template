@@ -184,9 +184,12 @@ clientTier: { cells: [{ table: 'ft_x_vault_entries', column: 'content', label: '
 encryption on, only the browser: the key exists wrapped under a key derived
 from the password, which the server never receives. In a shared workspace, and
 for an account without password encryption, the server keeps a copy of the key
-and could read. `cipher.zeroKnowledge` tells which: say "the server cannot
-read this" only when it is true, and say that the server holds the key
-otherwise. The code path is the same in both cases, the promise is not.
+and could read. `cipher.protection` tells which: `escrowed` when the server
+holds a copy, `zeroKnowledge` when only this browser opens it, `endToEnd` in a
+shared workspace whose members hand the key to one another. Say "the server
+cannot read this" only on the last two, and say that the server holds the key
+otherwise; `ClientProtectionNote` writes the right sentence for you. The code
+path is the same in every case, the promise is not.
 
 **Your side of it.**
 

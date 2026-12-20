@@ -896,9 +896,18 @@ key? })` (the running operations of the active workspace, as `Task`),
   `APP_VERSION` (the DevEye version the interface was built from).
 - The browser tier: `featureApi(manifest).clientCipher({ scope? })` (a
   `ClientCipher`: `seal(plain, label)`, `open(blob, label)`,
-  `tryOpen(blob, label)`, `zeroKnowledge`; opens the password prompt when the
+  `tryOpen(blob, label)`, `protection`; opens the password prompt when the
   tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
-  instead). See
+  instead). For a feature whose manifest declares
+  `clientTier: { memberKeys: true }`, which a shared workspace can then seal
+  end to end: `useClientKey(manifest, { scope? })` (`status`: `ready`,
+  `locked`, `waiting` or `blocked`; `cipher`; `ensure()`), `ClientKeyGate`
+  (`{ manifest, what, children }`: takes the place of your view while this
+  account cannot open the key), `ClientProtectionNote`
+  (`{ manifest, what, scope?, className? }`: the sentence saying who can read),
+  `ClientKeyUnavailableError` (what `clientCipher()` rejects with while the key
+  waits or is blocked; `status`).
+  See
   [04-storage-and-encryption](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores).
 - Password-based encryption: `useSecrecy()` (live lock state), `withSecrecy(run)`
   (retry once after the unlock prompt on a `locked` error),
