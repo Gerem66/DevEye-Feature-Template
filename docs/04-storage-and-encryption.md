@@ -241,7 +241,8 @@ button, as the PDF workshop does for its saved signatures.
 **What the declaration buys you.** From `clientTier.cells` alone the host
 re-seals what a retired key sealed, opens the cells in the holder's data
 export when it holds the key, and hands them to the holder's browser for the
-export's companion file when it does not. `from: 'server' | 'session'` is for
+export's companion file when it does not, in a personal workspace as in a
+shared one sealed end to end. `from: 'server' | 'session'` is for
 a column that existed before under one of the server's tiers: the host then
 converts what is left of it, at boot where it holds the key, through the
 account's browser where it does not. Each table listed here is one of yours,

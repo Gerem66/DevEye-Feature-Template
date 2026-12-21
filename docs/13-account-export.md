@@ -8,10 +8,11 @@ tier included: the holder typed their password for it.
 
 One thing the server cannot write: a cell of the
 [browser tier](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores)
-it holds no key for (an account under password encryption). It leaves that
-cell empty in the archive, and the holder's browser opens it and saves it to a
-companion file next to the archive. You write nothing for this: declaring the
-column in `clientTier.cells` is enough.
+it holds no key for (an account under password encryption, or a feature sealed
+end to end in a shared workspace the holder owns). It leaves that cell empty
+in the archive, and the holder's browser opens it and saves it to a companion
+file next to the archive. You write nothing for this: declaring the column in
+`clientTier.cells` is enough.
 
 The host writes the account, its workspaces, and for each feature its
 `FeatureStore` (as `preferences.json`). Your tables are yours to declare.
