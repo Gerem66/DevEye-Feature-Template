@@ -209,9 +209,13 @@ path is the same in every case, the promise is not.
 - The `label` says what the cell holds in your feature. A cell sealed under one
   label does not open under another, nor in another feature. Nothing binds a
   cell to its row.
-- `tryOpen` answers `null` for a cell this browser cannot open (its key was
-  lost with a forgotten password). Count those and say so; never show a row as
-  empty.
+- `tryOpen` answers `null` for a cell this browser cannot open. Count those
+  and say so; never show a row as empty. `isLost(blob)` tells the ones nothing
+  will ever open again: the key was lost with a forgotten password, or a
+  shared workspace gave it up once no member held it any more. Offer to delete
+  what those held, and keep that deletion free of any unlock: the account may
+  have no key left to give. A cell `tryOpen` refuses without `isLost` being
+  true may open later, or on another device.
 - Write through `withClientKey(manifest, run)`: `run` gets the cipher
   `clientCipher()` would give, seals and sends. A key can be renewed while a
   page is open (a member who held it lost access, and another member's browser

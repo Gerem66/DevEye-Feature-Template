@@ -897,8 +897,9 @@ key? })` (the running operations of the active workspace, as `Task`),
   `APP_VERSION` (the DevEye version the interface was built from).
 - The browser tier: `featureApi(manifest).clientCipher({ scope? })` (a
   `ClientCipher`: `seal(plain, label)`, `open(blob, label)`,
-  `tryOpen(blob, label)`, `protection`; opens the password prompt when the
-  tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
+  `tryOpen(blob, label)`, `isLost(blob)` (sealed under a key that no longer
+  exists: nothing will open it again), `protection`; opens the password prompt
+  when the tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
   instead); `withClientKey(manifest, run, { scope? })` (calls `run(cipher)`,
   and once more with a fresh cipher when the server refused a cell because its
   key was renewed in the meantime: seal and send inside it). For a feature
