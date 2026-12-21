@@ -263,6 +263,20 @@ and exports those rows only, and your handlers store either a cell or a blob of
 function of your contracts: the server summarizes what it can read, the browser
 what it opens, and the two lists look the same.
 
+**A key per item.** A declared column holds one cell per row. What is too
+large or too scattered for that (a document stored as one blob, files in the
+object store) gets a key of its own: `newItemKey(provider, cipher, label)` from
+`@deveye/types/crypto` draws it in the browser and returns its cell, which you
+store in a declared column, and `openItemKey` opens it again. Seal the parts of
+the item under that key (`seal` gives text, `I1.<…>`; `sealBytes` gives bare
+bytes), each with a `label` (what the part is) and a `bind` (which one, an id
+you store beside it): a part put in the place of another, or in another item,
+does not open. The host re-seals the key cell only, and the whole item follows.
+Your server checks the shape (`isItemSealed`) and bounds the sizes, nothing
+more. If you export that table yourself (`'custom'`), its cell goes neither
+into the archive nor into the companion file: a key is of no use without the
+parts, so your export says what becomes of the item.
+
 **Items that copy.** If your items can be copied to another workspace
 (`items.copy`, see the REFERENCE), name the browser tier in the tree:
 `tier: { column: 'is_private', open: 0, client: 1 }`. You write nothing else.
