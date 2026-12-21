@@ -11,8 +11,10 @@ One thing the server cannot write: a cell of the
 it holds no key for (an account under password encryption, or a feature sealed
 end to end in a shared workspace the holder owns). It leaves that cell empty
 in the archive, and the holder's browser opens it and saves it to a companion
-file next to the archive. You write nothing for this: declaring the column in
-`clientTier.cells` is enough.
+file, `navigateur.json`, in a second archive it writes next to the first. You
+write nothing for this: declaring the column in `clientTier.cells` is enough.
+An item sealed under a key of its own is yours to write, from your client:
+see [What only the browser can open](#what-only-the-browser-can-open).
 
 The host writes the account, its workspaces, and for each feature its
 `FeatureStore` (as `preferences.json`). Your tables are yours to declare.
@@ -115,3 +117,53 @@ accountExport: {
 
 In tests, check your declaration with `accountExportProblem(serverEntry.accountExport!)`
 (from `@deveye/types/sdk/server`), which must be `null`.
+
+## What only the browser can open
+
+An item sealed under
+[a key of its own](04-storage-and-encryption.md#the-browser-tier-what-the-server-only-stores)
+is not a cell the host can slip into a JSON file: it is a document, and only
+your client knows how to write it. It takes both sides.
+
+```ts
+// Server: say how many you leave out, so that the archive's notice counts them.
+async workspace(ctx) {
+    const sealed = await ctx.repo.sealedCount(ctx.workspace.id);
+    ctx.leftToBrowser(sealed);
+}
+
+// Client: open them and write them, once per export.
+export const clientEntry: FeatureClient = {
+    Widget,
+    Full,
+    async accountExport(ctx) {
+        for (const workspace of ctx.workspaces) {
+            const to = { instanceId: null, workspaceId: workspace.id };
+            const { items } = await api.sendTo(to, 'x-demo.sealedList', {});
+            if (items.length === 0) continue;
+            const opener = await workspace.opener();
+            if (opener === null) throw new Error(`${items.length} document(s) non écrits`);
+            for (const item of items) {
+                const cipher = await openItemKey(opener, 'docKey', item.key);
+                const body = await ctx.unlocked(() => api.sendTo(to, 'x-demo.read', { id: item.id }));
+                await workspace.file(`${item.id}.txt`, encode(await cipher.open(body.sealed, 'doc', item.id)));
+            }
+        }
+    }
+};
+```
+
+- `ctx.workspaces` are the ones the archive covers: the holder's personal
+  workspace, then the shared ones they own. `opener()` opens your feature's
+  browser tier there and never seals; it is `null` where this browser holds
+  no key for it.
+- `workspace.file(path, bytes, { mtime })` writes under your feature's folder
+  of that workspace, the same folder as in the server's archive: unpacked in
+  one place, the two archives make one tree. The host makes the path safe.
+- Send your commands through `ctx.unlocked(run)` when they need an unlocked
+  session: it is opened again with the key the holder's password just gave,
+  without a second prompt, and locked again once every feature has run.
+- `ctx.includes(key)` answers as on the server for a part the holder left out.
+- Throw once you are done to say what could not be written, in French: the
+  holder reads your sentence after your feature's name. What you wrote before
+  stays in the archive.

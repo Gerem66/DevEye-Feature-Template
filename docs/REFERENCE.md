@@ -620,12 +620,18 @@ key?, cancel? })` returns an `SdkTask`, `id`, `progress(update)`,
   and `parseByteRange(header, size)` (one `Range`: `{ start, end }` inclusive,
   `null` for a plain 200, `'unsatisfiable'` for a 416).
 - A CSV for a spreadsheet: `toCsv(rows, separator?)` (byte order mark, CRLF, `;` by default) and `csvCell(value, separator?)`, which quotes what needs it and prefixes an apostrophe to a formula trigger (`=`, `+`, `-`, `@`) that is not a number, so a value that came from a form or a bank never evaluates.
+- A name inside an export archive (`@deveye/types/sdk`): `safeSegment(name)`
+  (one path segment safe on every file system), `safePath(path)` (segment by
+  segment, never climbing) and `NameBook` (`take(path)` tells a second file of
+  the same name apart, whatever the case). The host applies them to what you
+  write; use them when you need to know the name beforehand.
 - The holder's data export: `accountExportProblem(entry)` (what the host
   refuses at boot, or `null`; check it in your tests), `EXPORT_SECRET_COLUMN`
   (the column names that must be `omit` or `keep`), `exportTableRows`; types
   `FeatureAccountExport`, `SdkExportTable`, `SdkExportSkip`, `SdkExportFiles`,
-  `SdkExportWriter`, `SdkAccountExportContext`, `SdkWorkspaceExportContext`.
-  See [13-account-export](13-account-export.md).
+  `SdkExportWriter`, `SdkAccountExportContext`, `SdkWorkspaceExportContext`
+  (both contexts carry `leftToBrowser(count)`, for what your client writes
+  instead). See [13-account-export](13-account-export.md).
 - Reserved to native-id modules (capability `'agents'`): `AgentsFacade`
   (`isOnline`; the two orders a device's lifecycle gives the hub,
   `requestDestroy` (the agent uninstalls itself) and `disconnectAgent` (its
@@ -681,6 +687,12 @@ unlockedThere(run), signal, report(value) }`: `here` and `there` are
   once it is written there; `unlockedThere` replays `run` after the
   destination's password prompt when it answers `locked`; `report` takes
   progress from 0 to 1),
+  `accountExport?` (`(ctx: ClientAccountExportContext) => Promise<void>`: what
+  only this browser can open, written to the archive the browser saves beside
+  the server's. `ClientAccountExportContext` is `{ workspaces, includes(key),
+unlocked(run) }`, each `ClientExportWorkspace` being `{ id, kind, opener(),
+file(path, bytes, opts?) }`; see
+  [13-account-export](13-account-export.md#what-only-the-browser-can-open)),
   `providers?` (named contracts offered to the host's screens, the ones
   published in [Client contracts](#client-contracts-sdkclientts)).
 - `SettingsPanelProps`: `{ scope, canWrite, close, gone }`; `close()`

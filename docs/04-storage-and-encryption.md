@@ -279,7 +279,10 @@ only, and the whole item follows.
 Your server checks the shape (`isItemSealed`) and bounds the sizes, nothing
 more. If you export that table yourself (`'custom'`), its cell goes neither
 into the archive nor into the companion file: a key is of no use without the
-parts, so your export says what becomes of the item.
+parts, so your export says what becomes of the item. Your server counts it
+(`ctx.leftToBrowser`) and your client opens it and writes it as a file
+(`FeatureClient.accountExport`, see
+[13-account-export](13-account-export.md#what-only-the-browser-can-open)).
 
 **Items that copy.** If your items can be copied to another workspace
 (`items.copy`, see the REFERENCE), name the browser tier in the tree:
