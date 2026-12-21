@@ -201,7 +201,10 @@ path is the same in every case, the promise is not.
   one prompt covers the commands in flight together, not the next one: ask for
   the cipher once per gesture, pass it to what the gesture reads, and send
   those reads at once rather than one after the other. It rejects with
-  `UnlockCancelledError` when the prompt is dismissed.
+  `UnlockCancelledError` when the prompt is dismissed. When the account has a
+  recovery code that does not cover its keys yet, the person is asked to note
+  a new one first and the call resolves once they have: what you sealed
+  before would be lost with a forgotten password. You write nothing for it.
   `api.peekClientCipher()` never prompts and answers `null` instead: use it
   for what refreshes on someone else's gesture.
 - `{ scope: 'account' }` takes the account's own keys whatever workspace is on
@@ -211,8 +214,9 @@ path is the same in every case, the promise is not.
   cell to its row.
 - `tryOpen` answers `null` for a cell this browser cannot open. Count those
   and say so; never show a row as empty. `isLost(blob)` tells the ones nothing
-  will ever open again: the key was lost with a forgotten password, or a
-  shared workspace gave it up once no member held it any more. Offer to delete
+  will ever open again: a shared workspace gave the key up once no member held
+  it any more. It is never true under an account's own keys: one lost with a
+  forgotten password sealed nothing. Offer to delete
   what those held, and keep that deletion free of any unlock: the account may
   have no key left to give. A cell `tryOpen` refuses without `isLost` being
   true may open later, or on another device.
@@ -221,10 +225,13 @@ path is the same in every case, the promise is not.
   page is open (a member who held it lost access, and another member's browser
   drew the next one). The server then refuses the cell, the tab re-reads its
   keys, and `run` is called once more with the new cipher. Any other failure,
-  and a second refusal, is thrown as it came.
+  and a second refusal, is thrown as it came. A `send` made outside it throws
+  that refusal too, and the tab still re-reads its keys: the gesture done
+  again goes through.
 - `ctx.clientTier.assertFresh(blob)` throws `validation` for what is not a
   sealed cell and `conflict` for one sealed under a key that is no longer the
-  current one (with the detail `staleKey`, which `isStaleKeyRefusal` from
+  current one, or that the account's recovery code does not cover yet (with
+  the detail `staleKey`, which `isStaleKeyRefusal` from
   `@deveye/types` recognises). Bound the size yourself (`sealedCellSchema.max(...)` from
   `@deveye/types`), and keep a lock if you want one
   (`ctx.secrecy.isUnlocked()`): the vault neither lists nor writes on a locked
