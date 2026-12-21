@@ -130,6 +130,11 @@ glide, shapes, bubble, the account switch).
 Whatever else you draw from the peers' positions (a laser trail) comes from
 `onLiveCursors(channel, cb)`.
 
+A view that declares no surface keeps the popup's cursors. Where the path of
+the pointer tells the content (a drawing the server must not read), switch
+them off with `useLiveCursorsOff(active)`: nothing is sent, nothing is shown,
+and the bubble does not open, for as long as that view is the one open.
+
 ## Typing indicator
 
 For chat-like surfaces: `useTypingSignal().onInput()` while the user types,

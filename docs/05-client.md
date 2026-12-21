@@ -69,6 +69,9 @@ A few escape hatches for less ordinary commands:
 - `touchSecrecy()` keeps the unlocked session alive during a long operation
   the user is watching (a mailbox sync). `withSecrecy` already touches after
   every successful call, so most features never call it directly.
+- `useSecrecyHold(active)` holds the session unlocked while one screen of your
+  view needs it (an item the browser sealed, open for editing), as
+  `holdSecrecy` on the client entry does for the whole view.
 
 ## Showing a failure
 

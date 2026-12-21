@@ -902,7 +902,11 @@ key? })` (the running operations of the active workspace, as `Task`),
   when the tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
   instead); `withClientKey(manifest, run, { scope? })` (calls `run(cipher)`,
   and once more with a fresh cipher when the server refused a cell because its
-  key was renewed in the meantime: seal and send inside it). For a feature
+  key was renewed in the meantime: seal and send inside it);
+  `newItemKey(cipher, label)` (`{ cell, cipher }`: a key of its own for one
+  item, its cell to store in a declared column, and the `ItemCipher` that
+  seals the parts of the item, a type of `@deveye/types/sdk/client`) and
+  `openItemKey(cipher, label, cell)` (that cipher again, from the cell). For a feature
   whose manifest declares `clientTier: { memberKeys: true, renewalAdvice? }`,
   which a shared workspace can then seal end to end (`renewalAdvice`: a French
   clause of 120 characters at most, without a capital or a full stop, shown
@@ -921,6 +925,7 @@ key? })` (the running operations of the active workspace, as `Task`),
   (retry once after the unlock prompt on a `locked` error),
   `ensureSecrecyUnlocked()` (explicit unlock gesture), `touchSecrecy()` (keep
   the unlocked session alive during a long operation the user is watching),
+  `useSecrecyHold(active)` (hold it unlocked while one screen needs it),
   `UnlockCancelledError` (the rejection of the two previous ones when the
   prompt is dismissed: a cancel, not a failure). Needed as soon as one of your
   commands reads `'session'` data.

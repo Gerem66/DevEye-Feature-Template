@@ -265,13 +265,17 @@ what it opens, and the two lists look the same.
 
 **A key per item.** A declared column holds one cell per row. What is too
 large or too scattered for that (a document stored as one blob, files in the
-object store) gets a key of its own: `newItemKey(provider, cipher, label)` from
-`@deveye/types/crypto` draws it in the browser and returns its cell, which you
-store in a declared column, and `openItemKey` opens it again. Seal the parts of
-the item under that key (`seal` gives text, `I1.<…>`; `sealBytes` gives bare
-bytes), each with a `label` (what the part is) and a `bind` (which one, an id
-you store beside it): a part put in the place of another, or in another item,
-does not open. The host re-seals the key cell only, and the whole item follows.
+object store) gets a key of its own: `newItemKey(cipher, label)` from
+`deveye-sdk-client` draws it in the browser and returns its cell, which you
+store in a declared column, and `openItemKey(cipher, label, cell)` opens it
+again (a test or an end-to-end scenario takes the same two from
+`@deveye/types/crypto`, which expect the crypto provider first). Seal the parts
+of the item under that key (`seal` gives text, `I1.<…>`; `sealBytes` gives bare
+bytes, which `itemText` and `itemBytes` carry in a JSON field when the part is
+not text: compressed, binary), each with a `label` (what the part is) and a
+`bind` (which one, an id you store beside it): a part put in the place of
+another, or in another item, does not open. The host re-seals the key cell
+only, and the whole item follows.
 Your server checks the shape (`isItemSealed`) and bounds the sizes, nothing
 more. If you export that table yourself (`'custom'`), its cell goes neither
 into the archive nor into the companion file: a key is of no use without the
