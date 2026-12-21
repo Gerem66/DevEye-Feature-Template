@@ -167,9 +167,11 @@ works this way: one entry is one sealed cell, and the server knows a row's id,
 workspace and date, nothing else.
 
 ```ts
-// Client: one cipher per gesture, never kept around.
+// Client: one cipher per gesture, never kept around. Seal and send inside `withClientKey`.
+await withClientKey(manifest, async (cipher) =>
+    api.send('x-vault.add', { sealed: await cipher.seal(JSON.stringify(entry), 'entry') })
+);
 const cipher = await api.clientCipher();
-await api.send('x-vault.add', { sealed: await cipher.seal(JSON.stringify(entry), 'entry') });
 const plain = await cipher.tryOpen(row.sealed, 'entry'); // null: this browser cannot open it
 
 // Server: the cell as it came, after one check.
@@ -210,9 +212,16 @@ path is the same in every case, the promise is not.
 - `tryOpen` answers `null` for a cell this browser cannot open (its key was
   lost with a forgotten password). Count those and say so; never show a row as
   empty.
+- Write through `withClientKey(manifest, run)`: `run` gets the cipher
+  `clientCipher()` would give, seals and sends. A key can be renewed while a
+  page is open (a member who held it lost access, and another member's browser
+  drew the next one). The server then refuses the cell, the tab re-reads its
+  keys, and `run` is called once more with the new cipher. Any other failure,
+  and a second refusal, is thrown as it came.
 - `ctx.clientTier.assertFresh(blob)` throws `validation` for what is not a
   sealed cell and `conflict` for one sealed under a key that is no longer the
-  current one. Bound the size yourself (`sealedCellSchema.max(...)` from
+  current one (with the detail `staleKey`, which `isStaleKeyRefusal` from
+  `@deveye/types` recognises). Bound the size yourself (`sealedCellSchema.max(...)` from
   `@deveye/types`), and keep a lock if you want one
   (`ctx.secrecy.isUnlocked()`): the vault neither lists nor writes on a locked
   session, although it could not read either way.

@@ -373,7 +373,8 @@ done?, total?, step? }`, pushed to the caller only, at most four frames a
   (capability `'agents'`; every method throws `forbidden` otherwise),
   `clientTier: SdkClientTier` (`assertFresh(blob)`: throws `validation`
   unless `blob` is a cell of the browser tier, `conflict` when it is sealed
-  under a key that is no longer the workspace's current one; call it on every
+  under a key that is no longer the workspace's current one, with the detail
+  `staleKey` that `isStaleKeyRefusal(error)` recognises; call it on every
   cell a command receives),
   `secrecy: SdkSecrecy` (`isUnlocked()`; `isPasswordProtected()`: whether the
   session tier is really under the account's password, a personal workspace
@@ -898,9 +899,15 @@ key? })` (the running operations of the active workspace, as `Task`),
   `ClientCipher`: `seal(plain, label)`, `open(blob, label)`,
   `tryOpen(blob, label)`, `protection`; opens the password prompt when the
   tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
-  instead). For a feature whose manifest declares
-  `clientTier: { memberKeys: true }`, which a shared workspace can then seal
-  end to end: `useClientKey(manifest, { scope? })` (`status`: `ready`,
+  instead); `withClientKey(manifest, run, { scope? })` (calls `run(cipher)`,
+  and once more with a fresh cipher when the server refused a cell because its
+  key was renewed in the meantime: seal and send inside it). For a feature
+  whose manifest declares `clientTier: { memberKeys: true, renewalAdvice? }`,
+  which a shared workspace can then seal end to end (`renewalAdvice`: a French
+  clause of 120 characters at most, without a capital or a full stop, shown
+  after a key was renewed because a member who held it lost access: what to do
+  about what that member already read):
+  `useClientKey(manifest, { scope? })` (`status`: `ready`,
   `locked`, `waiting` or `blocked`; `cipher`; `ensure()`), `ClientKeyGate`
   (`{ manifest, what, children }`: takes the place of your view while this
   account cannot open the key), `ClientProtectionNote`
