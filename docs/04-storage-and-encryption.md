@@ -291,6 +291,16 @@ own (a shared workspace), which the confirmation says first. The host refuses
 at boot a tree that names `tier.client` without a declared cell, and a
 browser cell the tree would `redact`.
 
+An item under a key of its own does not copy that way: re-sealing its key cell
+would leave the copy under the original's key, and hand that key to the server
+where the destination has no browser tier. Answer `byClient: true` from
+`items.copy.plan` for such an item and write `carryItem` in your client entry:
+the host reads no row, and gives your client the browser ciphers of both sides
+(`ItemCarryContext`). You open the item here and write it there with your own
+commands (`sendTo`), under a new key when `there` is given, in the clear when
+it is `null`, then remove it here when `leave` is set, which is how such an
+item changes workspace.
+
 **What you give up.** The server can no longer read, validate, search,
 aggregate or serve that data in the background. If any job of yours needs it
 with nobody in front of the screen, it does not belong in this tier. What your

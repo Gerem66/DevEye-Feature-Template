@@ -292,10 +292,12 @@ workspaceId)`, optional `shareable(repo, itemId, workspaceId)` answering
   safe default and a valid answer when an item depends on a workspace source
   that cannot follow it; optional `copy` (`FeatureItemsCopy`: `tree`, an
   `ItemTree`, plus optional `plan(ctx)` returning `SdkCopyPlan` `{ blockers,
-drops, carries? }` on the SOURCE, and `admit(ctx)` / `settle(ctx)` on the
+drops, carries?, byClient? }` on the SOURCE, and `admit(ctx)` / `settle(ctx)` on the
   DESTINATION, inside the transaction, before and after the rows are written)
   which lets an item be copied to another workspace, of this DevEye or of
-  another one). A module with migrations also ships `src/server/migrations/`'
+  another one; `byClient: true` says the server cannot read this item, sealed
+  by the browser under a key of its own: no row is read and your client's
+  `carryItem` copies it, and moves it, instead). A module with migrations also ships `src/server/migrations/`'
   destructive mirror `src/server/uninstall.sql` (`DROP TABLE IF EXISTS` on its
   own `ft_<slug>_` tables only; see 04-storage-and-encryption).
 - `MovableCell` + `resealCells(q, cells, ownerId, ciphers)` +
@@ -670,6 +672,15 @@ timeoutMs?)`; `archiveFolder(deviceId, request, options?)` (an
   component per id of `manifest.adminTabs`, no props, drawn under the header
   of the feature administration popup: no title, sticky header or scrolling
   container of its own), `cacheDurationMinutes?`, `preload?`, `holdSecrecy?`,
+  `carryItem?` (`(ctx: ItemCarryContext) => Promise<string>`, the id of the
+  copy: required by an item whose copy plan says `byClient`. `ItemCarryContext`
+  is `{ itemId, to: { instanceId, workspaceId }, here, there, leave,
+unlockedThere(run), signal, report(value) }`: `here` and `there` are
+  `ClientCipher`s, `there` being `null` where the destination has no browser
+  tier and the copy lands readable; `leave` asks you to remove the item here
+  once it is written there; `unlockedThere` replays `run` after the
+  destination's password prompt when it answers `locked`; `report` takes
+  progress from 0 to 1),
   `providers?` (named contracts offered to the host's screens, the ones
   published in [Client contracts](#client-contracts-sdkclientts)).
 - `SettingsPanelProps`: `{ scope, canWrite, close, gone }`; `close()`
