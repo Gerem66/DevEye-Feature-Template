@@ -206,7 +206,9 @@ path is the same in every case, the promise is not.
   a new one first and the call resolves once they have: what you sealed
   before would be lost with a forgotten password. You write nothing for it.
   `api.peekClientCipher()` never prompts and answers `null` instead: use it
-  for what refreshes on someone else's gesture.
+  for what refreshes on someone else's gesture. With `{ reread: true }` the
+  tab reads its keys again first, for a cell the cipher at hand did not open
+  and that a key received since would.
 - `{ scope: 'account' }` takes the account's own keys whatever workspace is on
   screen, for a command declared `access: { scope: 'account' }`.
 - The `label` says what the cell holds in your feature. A cell sealed under one
@@ -236,6 +238,13 @@ path is the same in every case, the promise is not.
   `@deveye/types`), and keep a lock if you want one
   (`ctx.secrecy.isUnlocked()`): the vault neither lists nor writes on a locked
   session, although it could not read either way.
+- `ctx.clientTier.current()` answers `{ kid, held }`: the key the tier seals
+  under in this workspace (`null` while there is none), and whether the server
+  keeps a copy of it. You need it only when you keep more under the tier than
+  declared cells: refuse to create what you would call "end to end" where
+  `held` is true, and compare `kid` with the one a key of your own was drawn
+  under to know it must be drawn again (a member who lost access may have held
+  it).
 
 **On screen.** `<Term id='browserEncryption'>` explains "encrypted in your
 browser" and its limit to the user. Put `<PlainHttpNotice className={…} />`
@@ -314,9 +323,11 @@ the author alone is hurt by getting wrong.
 
 **Testing.** `paperCell(plain)` and `readPaperCell(blob)` from
 `@deveye/types/sdk/testing` make cells shaped like real ones without any
-encryption, and `createTestContext({ clientKid })` sets the current key. An
-end-to-end scenario gets `ctx.clientCipher()`, the cipher the test account's
-own device would hold.
+encryption, and `createTestContext({ clientKid, clientKeyHeld })` sets the
+current key and whether the server keeps it. An end-to-end scenario gets
+`ctx.clientCipher()`, the cipher the test account's own device would hold;
+declared `passwordEncrypted`, it runs with an account whose key the server
+does not keep, and `ctx.renewClientKey()` draws it a new one.
 
 ## Beyond strings: `ctx.keys`, and tickets
 

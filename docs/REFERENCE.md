@@ -225,7 +225,8 @@ cipherFor, keys, logger }` whose `cipherFor` throws when a workspace's key
   `'accounts.mail'`, `sender: 'workspace'` builds an `SdkWorkspaceMail`, what
   the Mail transport sends; build it with the SAME function as the real email,
   or the tester proves nothing), `e2e` (`FeatureE2eEntry`: `scenarios`, each an
-  `SdkE2eScenario` `{ id, label, skip?, external?, moderator?, steps }` run by
+  `SdkE2eScenario` `{ id, label, skip?, external?, moderator?,
+passwordEncrypted?, steps }` run by
   an administrator against the live server with a throwaway account, and an
   optional `sweep()` that removes what a crashed run left OUTSIDE your tables,
   and an optional `isolation` (`FeatureIsolation` `{ sampleIds, seed, reads,
@@ -233,10 +234,16 @@ probes, items?, exempt?, lenient? }`: what an intruder from another
   workspace attempts, turned by the host into a two-account scenario; check it
   with `isolationProblems(features, isolation)`);
   `external` names the third party the scenario cannot pass without, which
-  keeps it out of the server's unattended CI run, and `moderator` opens the
-  throwaway account as an instance moderator; a step receives an
-  `SdkE2eContext` `{ account, send, fetch, waitFor, defer, state, repo,
-origins, signal }`, throws to fail, may return a detail and set `timeoutMs`;
+  keeps it out of the server's unattended CI run, `moderator` opens the
+  throwaway account as an instance moderator, and `passwordEncrypted` opens it
+  encrypted by its password, so that the browser tier of its personal
+  workspace seals under a key the server does not keep; a step receives an
+  `SdkE2eContext` `{ account, send, fetch, waitFor, defer, state,
+clientCipher, renewClientKey, repo, origins, signal }`, throws to fail, may
+  return a detail and set `timeoutMs`;
+  `clientCipher({ workspaceId? })` is the browser tier of your feature as the
+  account's own device holds it, and `renewClientKey()` draws that account a
+  new key, the previous one retiring (it needs `passwordEncrypted`);
   `fetch(path, init?)` is a sessionless request to the server's own listener,
   resolving `{ status, body, headers }`: header names lowercase, repeated
   values joined by `, `, and redirects not followed (a 302 comes back as is,
@@ -377,7 +384,11 @@ done?, total?, step? }`, pushed to the caller only, at most four frames a
   unless `blob` is a cell of the browser tier, `conflict` when it is sealed
   under a key that is no longer the workspace's current one, with the detail
   `staleKey` that `isStaleKeyRefusal(error)` recognises; call it on every
-  cell a command receives),
+  cell a command receives; `current()`: `{ kid, held }`, the key the tier
+  seals under in this workspace, `null` while there is none, and whether the
+  server keeps a copy of it, for a feature that must refuse to call
+  "end to end" what the server could open, or that draws keys of its own
+  under the tier's),
   `secrecy: SdkSecrecy` (`isUnlocked()`; `isPasswordProtected()`: whether the
   session tier is really under the account's password, a personal workspace
   with password-based encryption on, to ask before an item may be called
@@ -718,7 +729,9 @@ file(path, bytes, opts?) }`; see
 
 - `paperCell(plain, kid?)` and `readPaperCell(blob)`: a cell shaped like one of
   the browser tier, without any encryption, and what it holds. The harness's
-  `clientTier.assertFresh` accepts key `overrides.clientKid` (default 1).
+  `clientTier.assertFresh` accepts key `overrides.clientKid` (default 1), which
+  `clientTier.current()` answers with `held: overrides.clientKeyHeld`
+  (default `false`).
 - `createTestContext(overrides?)`: an in-memory `SdkFeatureContext` plus
   `recorded` (`notifications`, `liveMessages`, `audits`, `agentRequests`,
   `archiveRequests`, `pinnedInstants`, `livePublishes`, `accountChanges`,
@@ -923,19 +936,26 @@ key? })` (the running operations of the active workspace, as `Task`),
   `ClientCipher`: `seal(plain, label)`, `open(blob, label)`,
   `tryOpen(blob, label)`, `isLost(blob)` (sealed under a key that no longer
   exists: nothing will open it again), `protection`; opens the password prompt
-  when the tab holds no key) and `.peekClientCipher({ scope? })` (never prompts, `null`
-  instead); `withClientKey(manifest, run, { scope? })` (calls `run(cipher)`,
+  when the tab holds no key) and `.peekClientCipher({ scope?, reread? })`
+  (never prompts, `null` instead; `reread` makes the tab read its keys again
+  first, for a cell the cipher at hand did not open); `withClientKey(manifest, run, { scope? })` (calls `run(cipher)`,
   and once more with a fresh cipher when the server refused a cell because its
   key was renewed in the meantime: seal and send inside it);
   `newItemKey(cipher, label)` (`{ cell, cipher }`: a key of its own for one
   item, its cell to store in a declared column, and the `ItemCipher` that
   seals the parts of the item, a type of `@deveye/types/sdk/client`) and
   `openItemKey(cipher, label, cell)` (that cipher again, from the cell). For a feature
-  whose manifest declares `clientTier: { memberKeys: true, renewalAdvice? }`,
+  whose manifest declares `clientTier: { memberKeys: true, renewalAdvice?,
+covers? }`,
   which a shared workspace can then seal end to end (`renewalAdvice`: a French
   clause of 120 characters at most, without a capital or a full stop, shown
   after a key was renewed because a member who held it lost access: what to do
-  about what that member already read):
+  about what that member already read; `covers`: a French plural noun phrase
+  with its article, 60 characters at most, without a capital or a full stop,
+  for a feature of which only a part goes through the tier, "les tableaux
+  chiffrés": the settings then speak of that part and say the rest does not
+  change, and you put `ClientKeyGate` where such an item opens, not over your
+  whole view):
   `useClientKey(manifest, { scope? })` (`status`: `ready`,
   `locked`, `waiting` or `blocked`; `cipher`; `ensure()`), `ClientKeyGate`
   (`{ manifest, what, children }`: takes the place of your view while this
