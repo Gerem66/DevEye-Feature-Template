@@ -130,10 +130,38 @@ glide, shapes, bubble, the account switch).
 Whatever else you draw from the peers' positions (a laser trail) comes from
 `onLiveCursors(channel, cb)`.
 
-A view that declares no surface keeps the popup's cursors. Where the path of
-the pointer tells the content (a drawing the server must not read), switch
-them off with `useLiveCursorsOff(active)`: nothing is sent, nothing is shown,
-and the bubble does not open, for as long as that view is the one open.
+### A sealed channel
+
+Where the path of the pointer tells the content (a drawing your browser
+encrypts: during a freehand stroke, the cursor is the stroke), seat the caller
+with `ctx.live.joinCursors(key, { sealed: true })` and give the surface a
+`codec`: `{ seal(plain), open(sealed, connId) }`, under a key the server does
+not hold. Positions and the bubble's text then travel sealed, and the server
+relays them without reading.
+
+- DevEye hands `seal` a text of fixed length (96 characters for a position,
+  842 for a bubble), sends the frames in the order of the gestures, and never
+  sends in the clear while the surface has a codec. What `seal` returns holds
+  in 512 characters for a position, 2048 for a bubble.
+- It checks what `open` returns, and drops what does not open (`null`, or a
+  rejection).
+- Bind your seal to the sender's connection id: `joinCursors` returned the
+  caller's, and `open` receives the one a frame claims to come from. Without
+  it, the server could show one participant's position as another's.
+- The server drops a position or a bubble that arrives in the clear in a
+  sealed channel, and one that arrives sealed anywhere else. Give the same
+  `sealed` to every caller of one channel.
+
+The server still sees that a cursor moves and when, and the rhythm a bubble is
+typed at.
+
+A view that declares no surface keeps the popup's cursors, in the clear. Where
+they would tell what the server must not read, switch them off with
+`useLiveCursorsOff(active)` for as long as the screen is open: unless the view
+declares a surface, nothing is sent, nothing is shown, and the bubble does not
+open. The switch only removes the fallback to the popup: the sealed surface
+you declare once the item's key is open keeps its cursors, and nothing leaves
+in the clear in between.
 
 ## Typing indicator
 

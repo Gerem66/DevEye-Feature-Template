@@ -722,7 +722,8 @@ file(path, bytes, opts?) }`; see
 - `createTestContext(overrides?)`: an in-memory `SdkFeatureContext` plus
   `recorded` (`notifications`, `liveMessages`, `audits`, `agentRequests`,
   `archiveRequests`, `pinnedInstants`, `livePublishes`, `accountChanges`,
-  `pendingChanges`: how many times `live.pendingChanged` was called),
+  `cursorSeats`: the keys passed to `live.joinCursors` and whether each was
+  `sealed`, `pendingChanges`: how many times `live.pendingChanged` was called),
   `forgotten` (the item ids passed to `items.forget`) and an inspectable
   `store.rows`. By default the caller is the owner, writes, is not an
   administrator, and sits in personal workspace 1 as user 1; the facade
